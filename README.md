@@ -72,8 +72,8 @@ Télécharger ensuite le jeu de données et placer `accepted_2007_to_2018Q4.csv`
 ## 🗺️ Feuille de route
 
 - [x] Cadrage du projet
-- [ ] Exploration et nettoyage des données
-- [ ] Base PostgreSQL et requêtes des KPI
+- [x] Exploration et nettoyage des données
+- [x] Base PostgreSQL et requêtes des KPI
 - [ ] Version 1 : vue du portefeuille et risque de crédit
 - [ ] Version 2 : suivi des remboursements
 - [ ] Options : profils emprunteurs, Machine Learning
