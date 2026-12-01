@@ -2,88 +2,103 @@
 
 Analyse d'un portefeuille de prêts : suivi de sa performance et étude du risque de crédit.
 
-> 🚧 **Projet en cours** : démarré en novembre 2026.
+**Python · Pandas · PostgreSQL · SQL · Power BI**
+
+> ✅ **Version 1 :** vue globale et analyse du risque. 🚧 Le suivi des remboursements est prévu en version 2.
 
 ## 📌 Contexte
 
-Une banque qui accorde des prêts doit suivre son portefeuille, contrôler les remboursements, détecter les retards et comprendre les facteurs associés aux défauts de paiement. Ce projet vise à transformer des données de prêts en indicateurs fiables et faciles à interpréter.
+Une banque doit suivre ses prêts, détecter les retards et comprendre les facteurs associés aux défauts de paiement. Ce projet transforme des données de prêts en indicateurs faciles à interpréter.
 
-## 🎯 Objectifs
+## 📊 Tableaux de bord
 
-- Mesurer le volume et le montant des prêts accordés
-- Suivre les remboursements et les soldes restant dus
-- Identifier les prêts en retard ou en défaut
-- Calculer les taux de remboursement et de défaut
-- Comparer les risques selon les caractéristiques des prêts
-- Construire des tableaux de bord interactifs
+### Vue globale
+![Vue globale](docs/vue_globale.png)
 
-## 👥 Utilisateurs visés
+### Analyse du risque
+![Analyse du risque](docs/analyse_risques.png)
 
-| Utilisateur | Besoin principal |
+## 🔑 Chiffres clés
+
+| Indicateur | Valeur |
 |---|---|
-| Responsable des crédits | Suivre les prêts accordés et leur évolution |
-| Analyste crédit | Étudier les risques de défaut |
-| Gestionnaire de prêts | Suivre les remboursements et les retards |
-| Direction financière | Consulter la performance globale |
-| Responsable des risques | Identifier les catégories les plus risquées |
+| Prêts analysés | 113 035 |
+| Montant accordé | 1,70 milliard $ |
+| Capital restant dû (encours) | 473,21 millions $ |
+| Taux de défaut (prêts terminés) | ≈ 20 % |
+| Taux de retard (prêts actifs) | ≈ 2,8 % |
 
-## 🧩 Modules
+## 💡 Principaux constats
 
-| Module | Contenu | État |
-|---|---|---|
-| Vue du portefeuille | Volumes, montants, encours, statuts, évolution | À faire |
-| Risque de crédit | Défauts selon le motif, le montant, la durée, le revenu | À faire |
-| Suivi des remboursements | Échéances, retards, impayés (**données simulées**) | À faire |
-| Profils emprunteurs | Analyse complémentaire | Optionnel |
-| Modèle prédictif | Estimation du risque avec Scikit-learn | Optionnel |
+- **Note de crédit :** le taux de défaut augmente à chaque note, de **6,3 % (A)** à **49,6 % (G)**.
+- **Durée :** **32,2 %** de défaut sur 60 mois contre **16,1 %** sur 36 mois.
+- **Durée par année :** de 2010 à 2018, les prêts sur 60 mois restent au-dessus des prêts sur 36 mois.
+- **Motif :** de **30,2 %** (petite entreprise) à **9,7 %** (mariage).
 
-## 🗂️ Données
+Ces constats sont des **associations**, pas des preuves de cause à effet.
 
-Jeu public [All Lending Club loan data](https://www.kaggle.com/datasets/wordsforthewise/lending-club) (prêts accordés, 2007-2018), publié sur Kaggle.
+## 🧮 Définitions
 
-Les données ne sont pas incluses dans ce dépôt en raison de leur taille.
+| Terme | Définition |
+|---|---|
+| Défaut | Statut `Default` ou `Charged Off` |
+| Retard | Statut `Late` (16 à 120 jours) |
+| Prêt terminé | Remboursé ou en défaut |
+| Prêt actif | En cours, en délai de grâce ou en retard |
+| Taux de défaut | Prêts en défaut / prêts terminés |
+| Taux de retard | Prêts en retard / prêts actifs |
 
-## 🛠️ Technologies prévues
+## 🗂️ Données et préparation
 
-Python · Pandas · PostgreSQL · SQL · Power BI · Git
+- Source : [All Lending Club loan data](https://www.kaggle.com/datasets/wordsforthewise/lending-club) (prêts accordés, 2007-2018)
+- Échantillon aléatoire de **5 %**, avec graine fixe pour être reproductible
+- Statuts regroupés, dates et durées converties
+- Demandes conjointes : utilisation du revenu et du taux d'endettement (`dti`) conjoints
+- Valeurs de `dti` supérieures à 100 considérées comme manquantes (choix d'analyse)
 
-## 📁 Structure du projet
+Les données brutes ne sont pas incluses. Le rapport Power BI contient une copie de l'échantillon.
+
+## 📁 Structure
 
 ```
 banking-loan-analytics/
-├── data/         # Données brutes (non versionnées)
-├── notebooks/    # Exploration et nettoyage
-├── sql/          # Schéma et requêtes
+├── data/         # Données (non versionnées)
+├── notebooks/    # Exploration, nettoyage, chargement
+├── sql/          # Schéma et requêtes KPI
 ├── dashboard/    # Rapport Power BI
-└── docs/         # Cahier des charges et documentation
+└── docs/         # Captures et documentation
 ```
 
-## 🚀 Installation (Windows)
+## 🚀 Reproduire le projet (Windows)
 
 ```powershell
 git clone https://github.com/sagesse12/banking-loan-analytics.git
 cd banking-loan-analytics
 py -m venv .venv
-.venv\Scripts\python -m pip install pandas ipykernel
+.venv\Scripts\python -m pip install pandas ipykernel sqlalchemy "psycopg[binary]"
 ```
 
-Télécharger ensuite le jeu de données et placer `accepted_2007_to_2018Q4.csv` dans `data/`.
+1. Placer `accepted_2007_to_2018Q4.csv` dans `data/`
+2. Exécuter `notebooks/01_exploration.ipynb`
+3. Créer la base PostgreSQL `banking_loans`, puis exécuter `sql/01_schema.sql`
+4. Exécuter `notebooks/02_chargement.ipynb`
+5. Ouvrir `dashboard/banking_loans.pbix`
 
 ## 🗺️ Feuille de route
 
 - [x] Cadrage du projet
-- [x] Exploration et nettoyage des données
-- [x] Base PostgreSQL et requêtes des KPI
-- [x] Version 1 : vue du portefeuille et risque de crédit
-- [ ] Version 2 : suivi des remboursements
+- [x] Exploration et nettoyage
+- [x] Base PostgreSQL et requêtes KPI
+- [x] Version 1 : vue globale et risque de crédit
+- [ ] Version 2 : suivi des remboursements (**données simulées**)
 - [ ] Options : profils emprunteurs, Machine Learning
 
 ## ⚠️ Limites et éthique
 
 - Outil d'aide à l'analyse : **aucune décision automatique** d'octroi ou de refus de crédit.
-- Les données concernent des prêts aux États-Unis : les conclusions ne se généralisent pas à d'autres marchés.
-- Les prêts récents n'ont pas encore eu le temps de faire défaut, ce qui peut fausser les comparaisons.
-- Les échéances et paiements simulés ne servent pas à tirer des conclusions sur le risque.
+- Prêts américains : les conclusions ne se généralisent pas à d'autres marchés.
+- Les prêts récents ne sont pas tous terminés : leur taux de défaut est **provisoire**.
+- Certains groupes (motifs ou notes rares) contiennent peu de prêts.
 
 ## 👤 Auteur
 
